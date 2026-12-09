@@ -1618,3 +1618,22 @@ style slider_vbox:
 style slider_slider:
     variant "small"
     xsize 900
+
+
+# Screen to display day and action points
+
+screen action_hud():
+    # Prevents the HUD from blocking clicks on menus or dialogue
+    zorder 50
+
+    frame:
+        # Place in the top-left corner with a small margin
+        xpos 30
+        ypos 30
+        padding (20, 12)
+        background Solid("#1a1a2ee6")
+
+        vbox:
+            spacing 4
+            text "Day [day]" size 22 bold True color "#ffffff"
+            text "Action Points: [action_points]" size 20 color "#ffd166"

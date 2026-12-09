@@ -1,8 +1,8 @@
 ﻿# Last train home script
 
 # Characters
+define wa = Character("Walter")
 define e = Character("Elena")
-define w = Character("Walter")
 define s = Character("Sofia")
 default player_name = "Sam"
 
@@ -15,7 +15,11 @@ image bg train_unlocked = Movie(play="videos/train_bg_unlocked.webm", loop=True)
 # Helpers
 define af = renpy.audio.filter
 default day = 1
-default action_points = 6
+default max_days = 2
+default action_points = 3
+default passenger1 = "the man"
+default passenger2 = "the woman"
+default passenger3 = "the girl"
 default dayDone = False
 default metWalter = False
 default metElena = False
@@ -24,6 +28,9 @@ default knowSofia = False
 default backExplored = False
 default backUnlocked = False
 default frontExplored = False
+default cw = 0
+default ce = 0
+default cs = 0
 transform leftish:
     xalign 0.25
     yalign 1.0
@@ -32,7 +39,6 @@ transform rightish:
     yalign 1.0
 
 # The game starts here.
-
 label start:
 
     $ renpy.music.set_audio_filter("music", af.Lowpass(440))
@@ -55,7 +61,7 @@ label start:
     if not player_name:
         $ player_name = "Sam"
 
-    scene bg train_main with dissolve
+    scene bg train_main with fade
 
     "You look around at the other passengers."
 
@@ -65,6 +71,159 @@ label start:
     "An older man with a confused look in his eyes sits near the end of the wagon, while a middle aged woman sits calmly near him."
     "Besides them, the train appears to be completely empty."
 
-    # This ends the game.
+    jump day_hub
 
+label day_hub:
+    $ action_points = 3
+    show screen action_hud
+
+    while action_points > 0:
+        scene bg train_seat with fade
+        "You settle back in your seat."
+        
+        menu:
+            "What would you like to do?"
+
+            "Talk to [passenger1]":
+                if cw > 1 and day < 2:
+                    call w_max_dialogue
+                else:
+                    $ action_points -= 1
+                    call walter_dialogue
+
+            "Talk to [passenger2]":
+                if ce > 1 and day < 2:
+                    call e_max_dialogue
+                else:
+                    $ action_points -= 1
+                    call elena_dialogue
+
+            "Go back to sleep.":
+                $ action_points = 0
+
+    hide screen action_hud
+    jump end_of_day
+
+label walter_dialogue:
+
+    scene bg train_main with fade
+    show walter at center with easeinleft
+
+    if cw == 0:
+        $ passenger1 = "Walter"
+        $ cw += 1
+
+        "You approach the man by the end of a wagon, he seems to be staring at the continuous snowstorm outide the window." 
+        "When he finally looks at you, he offers you a warm smile, yet you can see a hint of worry behind it."
+
+        "???" "Well good morning, I see you're finally awake."
+
+        menu:
+            "Do you know where we are?":
+                "He shakes his head, looking just as lost as you."
+                "???" "Wish I could tell you, I haven't the faintest idea. Don't remember getting on this train, either, strange bussiness, ain't it?"
+                wa "Name's Walter, by the way. Pleased to meet you."
+                "He extends his hand and you shake it hesitantly, introducing yourself as well, it's nice knowing you're not alone in this."
+            
+            "I don't really want to be.":
+                "The man gives you an awkward smile, not knowing how to reply to your comment. A brief uncomfortable silence settles in."
+                "???" "Ain't exactly the most pleasant way to start the morning, still might as well make the most of being awake."
+                wa "Name's Walter, by the way. Pleased to meet you."
+                "You give him your name and immediately return to your seat. You get the sense Walter is just as confused as you, and you have no idea how he can seem so optimistic about the whole situation."
+
+    elif cw == 1:
+        $ cw += 1
+
+        "You decide to approach Walter again, he's still looking out the window, you notice his leg bouncing anxiously."
+
+        menu:
+            "Do you remember anything from before this?":
+                wa "Funnily enough I remember working on the railway. Spent the better part of forty years driving trains, as a matter of fact." 
+                wa "But if you're asking where I was before waking up here? Couldn't tell you. It's all a little hazy."
+                "You nod, agreeing that you can't remember where you were either, and leave."
+
+            "Are you okay?":
+                "Walter looks at his restless leg, quickly placing a hand on it to stop it from bouncing."
+                wa "Well would you look at that, didn't even realize I was doing that. Forty years driving trains and not once have I been this uncertain about a journey."
+                wa "Don't you worry about me though, mighty kind of you to ask."
+                "You decide to not push further."
+    
+    return
+
+label elena_dialogue:
+    
+    scene bg train_main with fade
+    show elena at center with easeinleft
+
+    if ce == 0:
+        $ passenger2 = "Elena"
+        $ ce += 1
+
+        "You decide to approach the woman who is looking at you expectantly with a calm smile, almost as if she already knew you were planning on talking to her." 
+        "She moves aside so you can take a seat next to her, which you cautiously do."
+
+        "???" "Good morning. I was beginning to wonder when someone would come by."
+
+        menu:
+            "Do you know where we are?":
+                "???" "I'm afraid not, no idea where we might be going either. Though I suppose the destination isn't often the most important part."
+                e "My name's Elena, it's very nice to meet you."
+                "She smiles, you find her mindset extremely odd given the situation, yet you still give her your name." 
+                "It is a little reassuring knowing someone in this train doesn't look alarmed."
+
+            "You seem rather calm.":
+                "She sighs, a faint smile not leaving her face."
+                "???" "I suppose I've had some time to think. There are things I remember from before this moring, I believe there's a reason I'm here... I just haven't quite figured it out yet."
+                e "It's nice knowing I'm not in this alone, my name's Elena."
+                "You tell her your name, wondering what she could possibly mean by her words, does she know things you don't? You try your hardest, but can't seem to recall anything."
+    
+    elif ce == 1:
+        $ ce += 1
+
+        "You decide to approach Elena again, she seems as composed as before. Once again, she smiles when she sees you."
+
+        menu:
+            "What do you remember?":
+                e "It's a little hard to explain, I remember being somewhere familiar... the feeling, more than anything. After that, my mind goes blank."
+                e "It's strange, the memories don't frighten me as much as they probably should, I feel rather comforted here."
+                "You note that she doesn't remember getting on this train either, and think it rather weird she is not the least bit worried."
+
+            "Do you think we'll get home?":
+                e "I would like to think so. There must be a reason my memories of home stayed with me, I believe we're meant to return eventually."
+                e "Every journey has an end, even if you can't see it from where you're standing."
+                "You find her words rather cryptic, but decide not to dwell on it."
+
+    return
+
+label w_max_dialogue:
+
+    scene bg train_main with fade
+    show walter at center with easeinleft
+
+    "Walter seems to be lost in thought, best to leave him alone."
+
+    return
+
+label e_max_dialogue:
+
+    scene bg train_main with fade
+    show elena at center with easeinleft
+
+    "Elena has closed her eyes, looks like she's trying to sleep."
+    
+    return
+
+label end_of_day:
+    scene black with Dissolve(2.5)
+    "You are out of action points for Day [day]."
+    $ day += 1
+
+    # Check if the final day is over before looping back
+    if day > max_days:
+        jump game_ending
+
+    jump day_hub
+
+# This ends the game.
+label game_ending:
     return
