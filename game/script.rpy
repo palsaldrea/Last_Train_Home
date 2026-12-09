@@ -17,14 +17,12 @@ define af = renpy.audio.filter
 default day = 1
 default max_days = 2
 default action_points = 3
+default morbidity = 0
 default passenger1 = "the man"
 default passenger2 = "the woman"
 default passenger3 = "the girl"
 default dayDone = False
-default metWalter = False
-default metElena = False
 default metSofia = False
-default knowSofia = False
 default backExplored = False
 default backUnlocked = False
 default frontExplored = False
@@ -97,6 +95,13 @@ label day_hub:
                 else:
                     $ action_points -= 1
                     call elena_dialogue
+            
+            "Talk to [passenger3]" if metSofia:
+                if cs > 1 and day < 2:
+                    call s_max_dialogue
+                else:
+                    $ action_points -= 1
+                    call sofia_dialogue
 
             "Go back to sleep.":
                 $ action_points = 0
@@ -126,6 +131,7 @@ label walter_dialogue:
                 "He extends his hand and you shake it hesitantly, introducing yourself as well, it's nice knowing you're not alone in this."
             
             "I don't really want to be.":
+                $ morbidity += 1
                 "The man gives you an awkward smile, not knowing how to reply to your comment. A brief uncomfortable silence settles in."
                 "???" "Ain't exactly the most pleasant way to start the morning, still might as well make the most of being awake."
                 wa "Name's Walter, by the way. Pleased to meet you."
@@ -195,6 +201,51 @@ label elena_dialogue:
 
     return
 
+label sofia_dialogue:
+
+    scene bg train_unlocked with fade
+    show sofia at center with easeinleft
+
+    if cs == 0:
+        $ passenger3 = "Sofia"
+        $ cs += 1
+
+        "You go to approach the girl at the back of the train. She notices you almost immediately, watching you cautiously as you come closer."
+        "She doesn't seem particularly welcoming, but she doesn't ask you to leave either."
+
+        "???" "Can I help you?"
+
+        menu:
+            "Have you noticed anything strange about this train?":
+                "???" "Strange is putting it mildly. I have been here longer than the rest, and every time new people arrive, it never takes long before they start vanishing." 
+                s "I'm Sofia, you'd be better off not trusting everything you see here."
+                "Her words leave you with more questions than answers. You decide not to press her further and make your way back to your seat, worried about her words." 
+                "How long has this been going on, and what did she mean by disappearing?"
+
+            "How long have you been here?":
+                "???" "Longer than I can remember. I used to count the days, then I started counting the people who disappeared instead."
+                s "Funny thing is, I still look exactly the same. I'm Sofia, can't say it's particularly nice to meet you."
+                "You get the feeling there's more to her story than she's willing to share. Deciding not to push your luck, you leave her to herself."
+
+    elif cs == 1:
+        $ cs +=1
+
+        "You find Sofia sitting in her usual seat, quietly writing in a journal. She pauses when she notices you approaching."
+
+        menu:
+            "Tell me more about the disappearances":
+                s "Not much to tell, people slowly stop making sense or losing hope, and then one morning they're just gone." 
+                s "If you know of someone acting strange, don't expect to see them much longer."
+                "You make note of her warning, feeling a little uneasy. It sounds like it has happened to many people before."
+
+            "I think I'll be the first to disappear":
+                $ morbidity += 2
+                "Sofia quickly shots her gaze up at you, giving you a stern look as if saying your comment wasn't funny. Not that you were trying to be."
+                s "Don't say that."
+                "She stares at you for a few more seconds, not saying anything."
+
+    return
+
 label w_max_dialogue:
 
     scene bg train_main with fade
@@ -210,7 +261,16 @@ label e_max_dialogue:
     show elena at center with easeinleft
 
     "Elena has closed her eyes, looks like she's trying to sleep."
-    
+
+    return
+
+label s_max_dialogue:
+
+    scene bg train_unlocked with fade
+    show sofia at center with easeinleft
+
+    "You try to approach Sofia once more, but she ignores you."
+
     return
 
 label end_of_day:
