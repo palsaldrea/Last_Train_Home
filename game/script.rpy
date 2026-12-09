@@ -2,8 +2,13 @@
 
 # Characters
 
-define e = Character("Eileen")
+define e = Character("Elena")
+define w = Character("Walter")
+define s = Character("Sofia")
 image bg train_main = Movie(play="videos/train_bg_main.webm", loop=True)
+transform leftish:
+    xalign 0.25
+    yalign 1.0
 
 # The game starts here.
 
@@ -20,7 +25,7 @@ label start:
     # replace it by adding a file named "eileen happy.png" to the images
     # directory.
 
-    show eileen happy
+    show elena at leftish
 
     # These display lines of dialogue.
 
