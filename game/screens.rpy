@@ -1621,7 +1621,6 @@ style slider_slider:
 
 
 # Screen to display day and action points
-
 screen action_hud():
     # Prevents the HUD from blocking clicks on menus or dialogue
     zorder 50
@@ -1637,3 +1636,20 @@ screen action_hud():
             spacing 4
             text "Day [day]" size 22 bold True color "#ffffff"
             text "Action Points: [action_points]" size 20 color "#ffd166"
+
+# Screen to display day
+screen day_banner():
+    zorder 100
+
+    frame:
+        # Place across screen and centered
+        xfill True
+        yalign 0.5
+        ypadding 30
+        background Solid("#0f172ae6")
+
+        text "Day [day]":
+            xalign 0.5
+            size 60
+            bold True
+            color "#ffffff"

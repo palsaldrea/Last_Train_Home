@@ -18,9 +18,10 @@ default day = 1
 default max_days = 2
 default action_points = 3
 default morbidity = 0
+default inventory = []
 default passenger1 = "the man"
 default passenger2 = "the woman"
-default passenger3 = "the girl"
+default passenger3 = "the young woman"
 default dayDone = False
 default metSofia = False
 default backExplored = False
@@ -41,6 +42,11 @@ label start:
 
     $ renpy.music.set_audio_filter("music", af.Lowpass(440))
     play music "audio/music/bg_music.ogg" volume 0.5 fadein 2.0
+
+    show screen day_banner with Dissolve(0.6)
+    pause 1.5
+    hide screen day_banner with Dissolve(0.6)
+    pause 1.0
 
     "A faint, rhythmic rumbling stirs you from your sleep. Brain still foggy, you can't exactly remember where you are or how you got there."
     "You slowly open your eyes."
@@ -80,7 +86,7 @@ label day_hub:
         "You settle back in your seat."
         
         menu:
-            "What would you like to do?"
+            "What will you do?"
 
             "Talk to [passenger1]":
                 if cw > 1 and day < 2:
@@ -102,6 +108,18 @@ label day_hub:
                 else:
                     $ action_points -= 1
                     call sofia_dialogue
+
+            "Explore the back of the train.":
+                if backExplored and metSofia: # Avoids repeated dialogue
+                    scene bg train_unlocked with fade
+                    "You make your way towards the back of the train once more. The wagon remains unlocked and everything inside appears just as you left it."
+                else:
+                    $ action_points -= 1
+                    call explore_back
+
+            "Look around your wagon.":
+                $ action_points -= 1
+                call look_around
 
             "Go back to sleep.":
                 $ action_points = 0
@@ -210,7 +228,7 @@ label sofia_dialogue:
         $ passenger3 = "Sofia"
         $ cs += 1
 
-        "You go to approach the girl at the back of the train. She notices you almost immediately, watching you cautiously as you come closer."
+        "You go to approach the young woman at the back of the train. She notices you almost immediately, watching you cautiously as you come closer."
         "She doesn't seem particularly welcoming, but she doesn't ask you to leave either."
 
         "???" "Can I help you?"
@@ -273,14 +291,120 @@ label s_max_dialogue:
 
     return
 
+label explore_back:
+
+    scene bg train_locked with fade
+
+    if not backExplored:
+        # If have time, make new bg audio and make it quiet
+        $ backExplored = True
+
+        "You make your way towards the back of the train, passing through the connecting doors between wagons. Unlike the others, this carriage is noticeably quieter." 
+        "At the very end, you find a single wagon with its door firmly locked."
+    
+    elif backExplored and not backUnlocked:
+        "You make your way towards the back of the train once more, stopping in front of the locked wagon."
+
+    elif backUnlocked and not metSofia:
+        "You stand once again at the entrance of the now unlocked door."
+
+    if "key" in inventory:
+        $ backUnlocked = True
+
+        "You notice the small keyhole beneath the handle. Remembering the key in your inventory, you take it out and carefully slide it into the lock." 
+        "It turns with a soft click, and the door creaks open."
+
+        menu:
+            "What will you do?"
+
+            "Go inside" if action_points > 0:
+
+                scene bg train_unlocked with fade
+                $ action_points -= 1
+
+                "You hesitate for a moment before stepping inside. The wagon is dimly lit, with only a few faint lights illuminating the rows of empty seats." 
+                "The air feels unusually still compared to the rest of the train."
+
+                show sofia at center with easeinleft
+
+                "As you look around, you notice someone sitting near the far end of the carriage. A young woman, sitting quietly by the window." 
+                "She doesn't seem to have noticed you yet, her attention fixed on the scenery outside."
+                $ metSofia = True
+
+            "Return to your seat":
+                "You peer inside, but the dimly lit wagon offers little reason to venture further." 
+                "Deciding to leave it for another time, you close the door and go back."
+
+    else:
+        "You try the handle, but it doesn't budge. A small keyhole sits just beneath it." 
+        "Whatever is inside, you'll need to find a key before you can get in."
+    
+    return
+
+label look_around:
+
+    scene bg train_main with fade
+
+    "You decide to take a closer look around your wagon. Most of the seats are empty, and a few pieces of unattended luggage have been left behind."
+    "It's strange that nobody seems to have come back for them. Perhaps there's something worth investigating."
+
+    menu:
+        "Look between the seats":
+            if "key" not in inventory:
+                "You carefully inspect the gaps between the seats, moving aside a few scraps of paper and dust, when something metallic catches your eye." 
+                "Reaching down, you retrieve a small, worn key. You're not sure what it belongs to, but it might come in handy."
+                $ inventory.append("key")
+            else:
+                "You check between the seats once more, not finding anything new."
+
+        "Look inside abandoned luggage":
+            if "journal" not in inventory:
+                "You approach one of the unattended suitcases and carefully open it. Inside, among a few scattered belongings, you find a small journal." 
+                "You take the journal with you, wondering who it might belong to."
+                $ inventory.append("journal")
+            else:
+                "You check the luggage again, not finding anything new."
+    return
+
 label end_of_day:
+
+    $ renpy.music.set_audio_filter("music", af.Lowpass(440))
+    $ renpy.music.set_volume(0.5, delay=2.0, channel="music")
+
     scene black with Dissolve(2.5)
-    "You are out of action points for Day [day]."
+
+    "You lean back into your seat. The steady rumbling of the train and its gentle rocking soon begin to lull you to sleep."
+    "Whatever this place is, perhaps you'll find some answers tomorrow. You close your eyes and drift off."
     $ day += 1
 
     # Check if the final day is over before looping back
     if day > max_days:
         jump game_ending
+
+    if day == 2:
+        jump day_2
+    elif day == 3:
+        jump do_endings
+
+label day_2:
+
+    window hide dissolve
+    show screen day_banner with Dissolve(0.6)
+    pause 1.5
+    hide screen day_banner with Dissolve(0.6)
+    pause 1.5
+    window show dissolve
+
+    "A gentle swaying motion gradually pulls you out of your sleep. The occasional rattle of the train's wheels provides a familiar background noise as you slowly regain consciousness." 
+    
+    scene bg train_seat with Dissolve(2.5)
+
+    $ renpy.music.set_audio_filter("music", None, replace=True, duration=2.0)
+    $ renpy.music.set_volume(1.0, delay=2.0, channel="music")
+
+    "You rub your eyes and sit up, taking a moment to gather your thoughts."
+    "For a brief second, you wonder where you might have ended up this time, but a quick glance around puts those worries to rest."
+    "You stretch your arms and look towards the window. The landscape remains hidden behind the thick snowfall, with little indication of how far the train has travelled or how much time has passed."
 
     jump day_hub
 
