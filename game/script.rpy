@@ -1,10 +1,9 @@
-﻿# The script of the game goes in this file.
+﻿# Last train home script
 
-# Declare characters used by this game. The color argument colorizes the
-# name of the character.
+# Characters
 
 define e = Character("Eileen")
-
+image bg train_main = Movie(play="videos/train_bg_main.webm", loop=True)
 
 # The game starts here.
 
@@ -14,7 +13,8 @@ label start:
     # add a file (named either "bg room.png" or "bg room.jpg") to the
     # images directory to show it.
 
-    scene bg room
+    play music "audio/music/bg_music.ogg" fadein 1.0
+    scene bg train_main
 
     # This shows a character sprite. A placeholder is used, but you can
     # replace it by adding a file named "eileen happy.png" to the images
