@@ -1,10 +1,9 @@
 ﻿# Last train home script
 
 # Characters
-define wa = Character("Walter")
-define e = Character("Elena")
-define s = Character("Sofia")
-default player_name = "Sam"
+define wa = Character("Walter", color='#2f792b')
+define e = Character("Elena", color='#641868')
+define s = Character("Sofia", color='#2c66ad')
 
 # Images
 image bg train_main = Movie(play="videos/train_bg_main.webm", loop=True)
@@ -476,6 +475,7 @@ label do_endings:
         hide screen day_banner with Dissolve(0.6)
         pause 1.5
         scene bg bad_ending with Dissolve(2.5)
+        play music "audio/music/bg_music.ogg" volume 0.5 fadein 2.0
         window show dissolve
 
         "A strange sensation pulls you from your sleep. The familiar rumbling of the train seems unusually distant, and the wagon is almost completely silent. Something feels terribly wrong." 

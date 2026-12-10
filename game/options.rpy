@@ -30,6 +30,25 @@ define config.version = "1.0"
 ## triple-quotes, and leave a blank line between paragraphs.
 
 define gui.about = _p("""
+    {b}Disclaimer:{/b} 
+        This is a non-commercial fan project. I do not own any of the art, music, or video assets used in this project. All rights belong to their respective creators.
+
+    {b}Credits:{/b}\n
+    Backgrounds:\n
+        Main menu uploaded by Kanenori on pixabay.com\n
+        Game menu uploaded by Angarat Guinness on pinterest.com\n
+        Train backgrounds uploaded by DanStudios on artstation.com\n
+        Blizzard on windows uploaded by Hans on pixabay.com\n
+
+    Character Sprites:\n
+        From the video game {i}DREDGE{/i} — Developed by Black Salt Games, Published by Team17
+
+    Music & SFX:\n
+        From the video game {i}Genshin Impact{/i} — Composed by HOYO-MiX, Developed by HoYoverse (Cognosphere)
+
+
+    All assets edited with CapCut
+    Made with Ren'Py 8.6.2
 """)
 
 
