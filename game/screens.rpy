@@ -1653,3 +1653,20 @@ screen day_banner():
             size 60
             bold True
             color "#ffffff"
+
+# Screen to display ending
+screen ending_banner():
+    zorder 100
+
+    frame:
+        # Place across screen and centered
+        xfill True
+        yalign 0.5
+        ypadding 30
+        background Solid("#0f172ae6")
+
+        text "[ending] Ending":
+            xalign 0.5
+            size 60
+            bold True
+            color "#ffffff"
